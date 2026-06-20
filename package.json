@@ -1,0 +1,23 @@
+{
+  "name": "compilador-c-educacional",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "copy-picoc": "node -e \"const{mkdirSync,copyFileSync}=require('fs');mkdirSync('src/public',{recursive:true});copyFileSync('node_modules/picoc-js/dist/bundle.umd.js','src/public/picoc.umd.js')\"",
+    "predev": "npm run copy-picoc",
+    "prebuild": "npm run copy-picoc",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "codemirror": "^6.0.1"
+  },
+  "devDependencies": {
+    "picoc-js": "^1.0.12",
+    "vite": "^5.4.0"
+  }
+}

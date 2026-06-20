@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compilador C — Ambiente Educacional</title>
+  <script type="module" crossorigin src="./assets/index-DnnIRSG5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C188gMAw.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo">&#x1F4BB; Compilador C</span>
+      <span class="logo-sub">Ambiente Educacional</span>
+    </div>
+    <div class="topbar-right">
+      <span id="engine-status" class="status-chip loading">Carregando motor…</span>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- Painel do editor -->
+    <section class="editor-panel">
+      <div class="panel-toolbar">
+        <div class="toolbar-left">
+          <button id="btn-run" class="btn btn-primary" disabled title="Ctrl+Enter">
+            &#9654; Compilar e Executar
+          </button>
+          <button id="btn-new" class="btn btn-secondary" title="Novo programa (limpa o editor)">
+            &#x2B; Novo
+          </button>
+          <button id="btn-download" class="btn btn-secondary" title="Baixar código como .c">
+            &#x2B07; Download .c
+          </button>
+        </div>
+        <div class="toolbar-right">
+          <span id="save-indicator" class="save-indicator">&#x2713; salvo</span>
+        </div>
+      </div>
+      <div id="editor" class="editor-container"></div>
+    </section>
+
+    <!-- Painel de saída -->
+    <section class="output-panel">
+      <div class="panel-toolbar">
+        <span class="panel-title">Saída do programa</span>
+        <button id="btn-clear-output" class="btn btn-ghost btn-sm">
+          &#x2715; Limpar
+        </button>
+      </div>
+      <pre id="output" class="output-pre output-empty">(execute o programa para ver a saída aqui)</pre>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <span>
+      &#x1F512; Este ambiente executa <strong>100% no seu navegador</strong>.
+      Nenhum código-fonte ou dado de execução é enviado a qualquer servidor.
+      Não existe função de compartilhamento ou geração de link.
+    </span>
+    <span class="footer-right">
+      Motor: <a href="https://github.com/jpoirier/picoc" target="_blank" rel="noopener">PicoC</a>
+      via <a href="https://www.npmjs.com/package/picoc-js" target="_blank" rel="noopener">picoc-js</a>
+      (WASM/Emscripten)
+    </span>
+  </footer>
+
+  <!-- UMD bundle com fallbacks para browser (ESM bundle usa APIs Node.js) -->
+  <script src="./picoc.umd.js"></script>
+</body>
+</html>

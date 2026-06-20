@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipo – C no Navegador (picoc-js)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      min-height: 100vh;
+      padding: 24px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 { color: #89b4fa; margin-bottom: 6px; font-size: 1.3em; }
+    .subtitle {
+      color: #6c7086;
+      font-size: 0.82em;
+      margin-bottom: 20px;
+    }
+    .subtitle a { color: #74c7ec; }
+    .section-label {
+      color: #a6adc8;
+      font-size: 0.8em;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      height: 300px;
+      background: #181825;
+      color: #cdd6f4;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      padding: 14px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      tab-size: 4;
+      margin-bottom: 12px;
+    }
+    textarea:focus { border-color: #89b4fa; }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    button:hover:not(:disabled) { opacity: 0.85; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    #runBtn { background: #a6e3a1; color: #1e1e2e; }
+    #clearBtn { background: #313244; color: #cdd6f4; }
+    #status {
+      color: #6c7086;
+      font-size: 0.8em;
+      flex: 1;
+      text-align: right;
+    }
+    #status.ok   { color: #a6e3a1; }
+    #status.err  { color: #f38ba8; }
+    #status.busy { color: #f9e2af; }
+    #output {
+      background: #11111b;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 120px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+    #output.empty   { color: #45475a; }
+    #output.success { color: #cdd6f4; }
+    #output.error   { color: #f38ba8; }
+    .notice {
+      margin-top: 20px;
+      padding: 10px 14px;
+      border: 1px solid #313244;
+      border-radius: 5px;
+      font-size: 0.75em;
+      color: #6c7086;
+    }
+    .notice strong { color: #89dceb; }
+    .test-cases {
+      margin-top: 20px;
+      border-top: 1px solid #313244;
+      padding-top: 16px;
+    }
+    .test-cases h2 { font-size: 0.9em; color: #a6adc8; margin-bottom: 10px; }
+    .test-cases button {
+      background: #1e1e2e;
+      color: #89b4fa;
+      border: 1px solid #313244;
+      margin: 3px;
+      font-size: 11px;
+      padding: 4px 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔬 Protótipo — Compilador C no Navegador</h1>
+  <p class="subtitle">
+    Motor: <a href="https://www.npmjs.com/package/picoc-js" target="_blank" rel="noopener">picoc-js</a>
+    (PicoC interpretador C → WASM via Emscripten) ·
+    Carregado via CDN, sem build step ·
+    <strong>Nenhum dado enviado a servidores</strong>
+  </p>
+
+  <div class="section-label">Código C</div>
+  <textarea id="code" spellcheck="false">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* Teste das funcionalidades pedagógicas */
+
+struct Ponto {
+    int x;
+    int y;
+};
+
+int soma(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    /* 1. printf básico */
+    printf("=== Teste picoc-js WASM ===\n");
+
+    /* 2. Arrays e laços */
+    int vet[5] = {10, 20, 30, 40, 50};
+    for (int i = 0; i &lt; 5; i++) {
+        printf("vet[%d] = %d\n", i, vet[i]);
+    }
+
+    /* 3. Funções */
+    printf("soma(3, 7) = %d\n", soma(3, 7));
+
+    /* 4. Ponteiros */
+    int x = 42;
+    int *p = &x;
+    printf("*p = %d\n", *p);
+
+    /* 5. Structs */
+    struct Ponto pt;
+    pt.x = 5;
+    pt.y = 8;
+    printf("ponto: (%d, %d)\n", pt.x, pt.y);
+
+    /* 6. rand / srand */
+    srand(2024);
+    printf("sorteios: ");
+    for (int i = 0; i &lt; 5; i++) {
+        printf("%d ", rand() % 100);
+    }
+    printf("\n");
+
+    return 0;
+}</textarea>
+
+  <div class="toolbar">
+    <button id="runBtn" onclick="runCode()" disabled>▶ Executar</button>
+    <button id="clearBtn" onclick="clearOutput()">✕ Limpar saída</button>
+    <span id="status">Carregando picoc-js WASM…</span>
+  </div>
+
+  <div class="section-label">Saída</div>
+  <pre id="output" class="empty">(execute o programa para ver a saída aqui)</pre>
+
+  <!-- Casos de teste rápidos -->
+  <div class="test-cases">
+    <h2>Casos de teste rápidos (clique para carregar no editor):</h2>
+    <button onclick="loadTest('hello')">Hello World</button>
+    <button onclick="loadTest('array')">Ordenação de array</button>
+    <button onclick="loadTest('ptr')">Ponteiros</button>
+    <button onclick="loadTest('rand')">rand / srand</button>
+    <button onclick="loadTest('struct')">Struct</button>
+    <button onclick="loadTest('error')">Erro de sintaxe</button>
+  </div>
+
+  <div class="notice">
+    <strong>🔒 Privacidade garantida:</strong> Este ambiente executa 100% no seu navegador.
+    Nenhum código-fonte, nenhum dado de execução é enviado a qualquer servidor.
+    Não existe função de compartilhamento ou geração de link neste projeto.
+  </div>
+
+  <!-- picoc-js via unpkg — sem build step necessário para o protótipo -->
+  <script src="https://unpkg.com/picoc-js@1.0.12/dist/bundle.umd.js"></script>
+  <script>
+    const statusEl  = document.getElementById('status');
+    const outputEl  = document.getElementById('output');
+    const runBtn    = document.getElementById('runBtn');
+    const codeEl    = document.getElementById('code');
+
+    // ── Inicialização ────────────────────────────────────────────────────────
+    window.addEventListener('load', () => {
+      if (typeof picocjs !== 'undefined' && typeof picocjs.runC === 'function') {
+        setStatus('ok', '✓ picoc-js WASM pronto');
+        runBtn.disabled = false;
+      } else {
+        setStatus('err', '✗ Falha ao carregar picoc-js — verifique o Console (F12)');
+      }
+    });
+
+    function setStatus(cls, msg) {
+      statusEl.textContent = msg;
+      statusEl.className = cls;
+    }
+
+    // ── Execução ─────────────────────────────────────────────────────────────
+    // picoc-js.runC() é ASSÍNCRONO internamente: cria uma nova instância WASM
+    // a cada chamada e dispara onRuntimeInitialized de forma async. O código
+    // abaixo usa Promise para aguardar corretamente o término da execução.
+    async function runCode() {
+      const code = codeEl.value.trim();
+      if (!code) return;
+
+      outputEl.className = '';
+      outputEl.textContent = 'Executando…';
+      setStatus('busy', '⏳ executando…');
+      runBtn.disabled = true;
+
+      let stdoutBuf = '';
+      let stderrBuf = '';
+      let exitCode  = 0;
+
+      // Captura stderr (erros de sintaxe do PicoC são impressos via console.error)
+      const origErr = console.error;
+      console.error = (...args) => {
+        stderrBuf += args.join(' ') + '\n';
+        origErr.apply(console, args);
+      };
+
+      // Captura ExitStatus lançado pelo Emscripten quando exit() é chamado
+      const onReject = (e) => {
+        if (e.reason?.name === 'ExitStatus') {
+          exitCode = e.reason.status ?? 1;
+          e.preventDefault();
+        }
+      };
+      window.addEventListener('unhandledrejection', onReject);
+
+      // Aguarda a execução:
+      // - picocjs.runC chama o callback de forma síncrona DENTRO de onRuntimeInitialized
+      // - queueMicrotask(resolve) dispara DEPOIS de todos os printf síncronos
+      // - setTimeout(300) é fallback para programas sem saída (output vazio)
+      await new Promise(resolve => {
+        picocjs.runC(code, line => {
+          stdoutBuf += line + '\n'; // Emscripten strip o \n antes de chamar o callback
+          queueMicrotask(resolve); // resolve após todos os callbacks síncronos
+        });
+        setTimeout(resolve, 300); // fallback: sem printf em 300ms
+      });
+
+      console.error = origErr;
+      window.removeEventListener('unhandledrejection', onReject);
+
+      // Detecta erros: ExitStatus != 0 OU padrões de erro do PicoC no stdout
+      // (PicoC imprime erros de compilação via stdout no picoc-js)
+      const picocError = /\.c:\d+:\d+|error:|expected|undefined identifier|undeclared/i.test(stdoutBuf);
+      const hasError = exitCode !== 0 || stderrBuf || picocError;
+
+      if (hasError) {
+        outputEl.className = 'error';
+        const extra = stderrBuf.trim() ? '\n[stderr]\n' + stderrBuf.trim() : '';
+        outputEl.textContent = (stdoutBuf + extra).trim()
+          || '(erro sem mensagem — verifique o Console do navegador, F12)';
+        setStatus('err', '✗ Erro de compilação/execução');
+      } else {
+        outputEl.className = 'success';
+        outputEl.textContent = stdoutBuf.trimEnd() || '(programa executou sem produzir saída)';
+        setStatus('ok', '✓ Execução concluída');
+      }
+
+      runBtn.disabled = false;
+    }
+
+    function clearOutput() {
+      outputEl.textContent = '(saída limpa)';
+      outputEl.className = 'empty';
+    }
+
+    // ── Atalhos de teclado ───────────────────────────────────────────────────
+    codeEl.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); runCode(); }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = codeEl.selectionStart, end = codeEl.selectionEnd;
+        codeEl.value = codeEl.value.slice(0, s) + '    ' + codeEl.value.slice(end);
+        codeEl.selectionStart = codeEl.selectionEnd = s + 4;
+      }
+    });
+
+    // ── Casos de teste ───────────────────────────────────────────────────────
+    const TESTS = {
+      hello: `#include <stdio.h>
+int main() {
+    printf("Olá, Mundo!\\n");
+    return 0;
+}`,
+      array: `#include <stdio.h>
+
+void bubble_sort(int *v, int n) {
+    int i, j, tmp;
+    for (i = 0; i < n-1; i++) {
+        for (j = 0; j < n-i-1; j++) {
+            if (v[j] > v[j+1]) {
+                tmp = v[j]; v[j] = v[j+1]; v[j+1] = tmp;
+            }
+        }
+    }
+}
+
+int main() {
+    int v[6] = {5, 2, 8, 1, 9, 3};
+    int n = 6, i;
+    printf("Antes:  ");
+    for (i = 0; i < n; i++) printf("%d ", v[i]);
+    printf("\\n");
+    bubble_sort(v, n);
+    printf("Depois: ");
+    for (i = 0; i < n; i++) printf("%d ", v[i]);
+    printf("\\n");
+    return 0;
+}`,
+      ptr: `#include <stdio.h>
+
+void dobra(int *p) { *p = *p * 2; }
+
+int main() {
+    int x = 7;
+    int arr[3] = {10, 20, 30};
+    int *p = arr;
+    int i;
+    dobra(&x);
+    printf("x dobrado = %d\\n", x);
+    for (i = 0; i < 3; i++) {
+        printf("*(p+%d) = %d\\n", i, *(p+i));
+    }
+    return 0;
+}`,
+      rand: `#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int i;
+    srand(42);
+    printf("10 numeros aleatorios (0-99):\\n");
+    for (i = 0; i < 10; i++) {
+        printf("%d\\n", rand() % 100);
+    }
+    return 0;
+}`,
+      struct: `#include <stdio.h>
+
+struct Aluno {
+    int matricula;
+    float nota;
+};
+
+void imprime(struct Aluno a) {
+    printf("Matricula %d  nota %.1f\\n", a.matricula, a.nota);
+}
+
+int main() {
+    struct Aluno turma[3];
+    int i;
+    turma[0].matricula = 101;  turma[0].nota = 8.5;
+    turma[1].matricula = 102;  turma[1].nota = 7.0;
+    turma[2].matricula = 103;  turma[2].nota = 9.2;
+    printf("Turma:\\n");
+    for (i = 0; i < 3; i++) imprime(turma[i]);
+    return 0;
+}`,
+      error: `#include <stdio.h>
+int main() {
+    printf("Faltou ponto e virgula aqui")
+    return 0;
+}`
+    };
+
+    function loadTest(name) {
+      codeEl.value = TESTS[name];
+      clearOutput();
+    }
+  </script>
+</body>
+</html>
